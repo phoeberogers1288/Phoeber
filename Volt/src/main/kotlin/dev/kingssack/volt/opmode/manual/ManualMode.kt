@@ -3,9 +3,9 @@ package dev.kingssack.volt.opmode.manual
 import com.acmerobotics.dashboard.FtcDashboard
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket
 import com.acmerobotics.roadrunner.Action
-import com.qualcomm.robotcore.hardware.HardwareMap
 import dev.kingssack.volt.core.VoltActionBuilder
 import dev.kingssack.volt.opmode.VoltOpMode
+import dev.kingssack.volt.opmode.VoltOpModeMeta
 import dev.kingssack.volt.robot.Robot
 import dev.kingssack.volt.util.Event
 import dev.kingssack.volt.util.buttons.AnalogHandler
@@ -14,18 +14,31 @@ import dev.kingssack.volt.util.buttons.AnalogInput
 import dev.kingssack.volt.util.buttons.Button
 import dev.kingssack.volt.util.telemetry.ActionTracer
 import java.util.*
+import org.firstinspires.ftc.robotcore.internal.opmode.OpModeMeta
 
 /**
  * ManualMode is an abstract class that defines the methods for running a manual mode.
  *
- * @param robotFactory a function that creates a [robot] instance from a HardwareMap
  * @param R the robot type
  * @property params the configuration object for manual control
  */
 abstract class ManualMode<R : Robot>(
-    robotFactory: (HardwareMap) -> R,
     private val params: ManualParams = ManualParams(),
-) : VoltOpMode<R>(robotFactory) {
+) : VoltOpMode<R>() {
+    @Suppress("unused")
+    object Register : Registrar() {
+        override fun register(registrationHelper: VoltRegistrationHelper, clazz: Class<VoltOpMode<*>>) {
+            if (clazz.isAnnotationPresent(VoltOpModeMeta::class.java)) {
+                val annotation = clazz.getAnnotation(VoltOpModeMeta::class.java)
+                if (annotation != null) {
+                    registrationHelper.register(clazz.getDeclaredConstructor(),
+                        OpModeMeta.Builder().setName(annotation.name).setGroup(annotation.group).setFlavor(OpModeMeta.Flavor.TELEOP)
+                            .setSource(OpModeMeta.Source.EXTERNAL_LIBRARY).build()
+                    )
+                }
+            }
+        }
+    }
     /**
      * Configuration object for manual control.
      *
@@ -81,8 +94,7 @@ abstract class ManualMode<R : Robot>(
     }
 
     /** Initializes inputs and defines manual events */
-    override fun initialize() {
-        super.initialize()
+    init {
         initializeInputMappings()
         defineEvents()
     }

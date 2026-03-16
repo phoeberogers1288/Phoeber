@@ -1,13 +1,17 @@
 package org.firstinspires.ftc.teamcode.samples;
 
+import dev.kingssack.volt.opmode.VoltOpModeMeta;
 import dev.kingssack.volt.opmode.autonomous.AutonomousMode;
-import dev.kingssack.volt.util.Event.AutonomousEvent.Start;
 import kotlin.Unit;
+import dev.kingssack.volt.util.Event.AutonomousEvent.Start;
+import org.jetbrains.annotations.NotNull;
 
+// an actual opmode would not have abstract
+@VoltOpModeMeta(name = "sample opmode name")
 @SuppressWarnings("unused")
-public class SampleAuto extends AutonomousMode<SampleRobot> {
+abstract public class SampleAuto extends AutonomousMode<SampleRobot> {
     public SampleAuto() {
-        super(SampleRobot::new);
+        super();
     }
 
     @Override
@@ -16,5 +20,10 @@ public class SampleAuto extends AutonomousMode<SampleRobot> {
             builder.unaryPlus(getRobot().score());
             return Unit.INSTANCE;
         });
+    }
+    @NotNull SampleRobot robot = new SampleRobot(getHardwareMap());
+    @Override
+    protected @NotNull SampleRobot getRobot() {
+        return robot;
     }
 }
